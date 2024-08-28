@@ -1,4 +1,4 @@
-# Trouble Shutting 
+# 트러블슈팅 목록
 
 <details>
 	<summary>[ISSUE]_#(이슈번호)_이슈명</summary>
