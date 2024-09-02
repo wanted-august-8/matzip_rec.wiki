@@ -4,6 +4,9 @@
 	<summary>[ISSUE]_#(이슈번호)_이슈명</summary>
 	<div markdown="1"> 트러블 슈팅 관련 설명</div>
 </details>
+
+-----
+
 <details>
 	<summary>RedisTemplate 객체 주입 문제 해결하기</summary>
 	<div markdown="1">
@@ -99,5 +102,66 @@ public List<SggResponseDto> getSggList() {
 - `RedisTemplate` 빈이 정상적으로 주입되었으며, 캐시된 데이터를 안전하게 조회하고 변환할 수 있게 되었습니다.
 - **타입 안정성**이 보장되었으며, Redis에서 데이터를 안전하게 직렬화/역직렬화할 수 있게 되었습니다.
 - 캐싱을 적용하면서 **시군구 데이터 조회 성능이 향상**되었습니다.**(40ms → 10ms)**
+</div>
+</details>
+
+-------------
+<details>
+	<summary>객체 직렬화 관련 에러</summary>
+	<div markdown="1">
+
+### TIL: 객체 직렬화 시 InvalidDefinitionException 에러
+
+### 1. 상황
+application 실행 시 SggResponseDto 객체 직렬화 시 `InvalidDefinitionException` 에러 발생
+
+### 2. 원인
+Jackson은 기본적으로 객체의 필드에 접근할 때, getter 메서드를 사용
+만약 클래스에 getter 메서드가 없거나, Jackson이 해당 필드에 접근할 수 없는 경우, InvalidDefinitionException이 발생할 수 있습니다.
+```
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SggResponseDto {
+    private String doSi; //시/도
+
+    private List<SggDetailDto> ssg;
+}
+```
+
+### 3. 해결 방법
+1. @Getter 추가하여 Jackson이 객체의 필드에 접근 할 수 있도록 함
+```
+@Getter // 추가
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SggResponseDto {
+    private String doSi; //시/도
+
+    private List<SggDetailDto> ssg;
+}
+```
+
+2. @JsonProperty 어노테이션을 사용 -> Jackson에게 해당 필드에 어떻게 접근해야 하는지 지시
+```
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class SggResponseDto {
+
+    @JsonProperty("doSi")
+    private String doSi; // 시/도
+
+    @JsonProperty("ssg")
+    private List<SggDetailDto> ssg;
+}
+```
+
+
+### 4. 결과
+- InvalidDefinitionException 예외 해결
+- InvalidDefinitionException 발생은 주로 Jackson이 객체의 정의에서 문제 발견 시 발생함
+
 </div>
 </details>
