@@ -5,7 +5,7 @@
 	<div markdown="1"> 트러블 슈팅 관련 설명</div>
 </details>
 <details>
-	<summary>[ISSUE]_#11_시군구 목록 API 고도화</summary>
+	<summary>RedisTemplate 객체 주입 문제 해결하기</summary>
 	<div markdown="1">
 
 ### TIL: RedisTemplate 객체 주입 문제 해결하기
