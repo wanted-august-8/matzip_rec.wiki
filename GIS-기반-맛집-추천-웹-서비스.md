@@ -165,3 +165,50 @@ public class SggResponseDto {
 
 </div>
 </details>
+
+-------------
+<details>
+	<summary>csv파일 DB업로드 시 실행속도 향상</summary>
+	<div markdown="1">
+
+### TIL: csv파일 DB업로드 시 실행속도 15s->3s로 줄임
+
+### 1. 상황
+CSV 파일을 업로드할 때 약 15초가 소요됩니다. 문제는 CSV 파일의 각 행(row)마다 insert 문이 실행되는 방식입니다. 따라서 256개의 행이 있는 파일의 경우 256번의 insert 문이 실행됩니다.
+
+### 2. 원인
+csv파일의 row 수 만큼 insert문이 실행됨 -> 256번 insert문 실행됨
+```
+try (CSVParser csvParser = new CSVParser(reader,CSVFormat.Builder.create().setHeader().setSkipHeaderRecord(true).build())) {
+    for (CSVRecord csvRecord : csvParser) {
+         ...
+        Sgg sgg = new Sgg(doSi, csvSgg, lon, lat);
+        sggRepository.save(sgg); // 파일의 row 수만큼 실행
+    }
+}
+```
+
+### 3. 해결 방법
+배치 인서트 방식으로 성능을 개선
+batchArgs 리스트에 데이터 레코드를 모아서 jdbcTemplate.batchUpdate를 사용해 일괄적으로 삽입 -> 속도 약 3s 줄임
+```
+try (CSVParser csvParser = new CSVParser(reader,CSVFormat.Builder.create().setHeader().setSkipHeaderRecord(true).build())) {
+    for (CSVRecord csvRecord : csvParser) {
+         ...
+         batchArgs.add(new Object[]{doSi, csvSgg, lon, lat});
+         if (batchArgs.size()%10000 == 0){ // batchArgs 리스트의 크기가 10,000이면 sql 실행
+            jdbcTemplate.batchUpdate(sql,batchArgs);
+            batchArgs.clear();
+         }
+     }
+     if (!batchArgs.isEmpty()) jdbcTemplate.batchUpdate(sql,batchArgs); //남아 있는 batchArgs 리스트 sql 실행 
+}
+```
+
+### 4. 결과
+- 이전에는 파일의 각 행마다 개별 insert 문이 실행되어 256번의 insert 문이 실행되었습니다. 이로 인해 업로드 시간이 약 15초가 소요되었습니다.
+   배치 인서트를 통해 데이터 레코드를 10,000개 단위로 묶어서 jdbcTemplate.batchUpdate를 호출하였습니다. 이로 인해 전체 업로드 시간이 약 3초로 줄어들었습니다.
+- 개별 insert 문 대신 일괄 삽입(batch insert)을 사용하여 데이터베이스와의 통신 횟수를 줄였기 때문에 성능이 크게 향상되었습니다.
+
+</div>
+</details>
