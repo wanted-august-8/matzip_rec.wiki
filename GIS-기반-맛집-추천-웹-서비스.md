@@ -20,7 +20,7 @@ Redis를 사용하여 데이터를 캐싱하려고 `RedisTemplate`을 사용하�
 `SggService required a bean of type 'org.springframework.data.redis.core.RedisTemplate' that could not be found.`
 
 ```java
-private final RedisTemplate<String, Object> redisTemplate;
+private final RedisTemplate<String, List<SggResponseDto>> redisTemplate;
 ```
 
 ### 2. 원인
