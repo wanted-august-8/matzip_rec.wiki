@@ -212,3 +212,62 @@ try (CSVParser csvParser = new CSVParser(reader,CSVFormat.Builder.create().setHe
 
 </div>
 </details>
+
+### TIL: LocalDateTime 직렬화 역직렬화 오류 해결 방법
+
+### 1. 상황
+> Java 8 date/time type java.time.LocalDateTime not supported by default: add Module “com.fasterxml.jackson.datatype:jackson-datatype-jsr310”…
+> 
+
+LocalDateTime 타입의 변수 직렬화, 역직렬화 하지 못해 `InvalidDefinitionException` 예외가 발생했습니다.
+
+### 2. 원인
+레디스 캐싱처리를 할 때 직렬화, 역직렬화를 통해 데이터 저장과 조회를 합니다. 이때, LocalDateTime 타입의 `createdAt` 변수를 직렬화, 역직렬화 하지 못해 문제가 발생했습니다.
+
+```java
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReviewResponseDto {
+    private Long id;
+    private int score;
+    private String content;
+    private String account;
+    private LocalDateTime createdAt; // ****여기서 문제 발생****
+}
+```
+
+### 3. 해결 방법
+1. jackson-datatype-jsr310 종속성을 추가합니다.
+
+```java
+// jackson-datatype-jsr310
+implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+```
+
+2.  **LocalDateTime** 타입의 값에 **@JsonSerialize**, **@JsonDeserialize** 어노테이션을 기입합니다.
+
+```java
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ReviewResponseDto {
+    private Long id;
+    private int score;
+    private String content;
+    private String account;
+
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    private LocalDateTime createdAt;
+}
+```
+
+### 4. 결과
+- InvalidDefinitionException 예외가 해결되었습니다.
+- 레디스에 캐싱이 가능해졌습니다.
+
+</div>
+</details>
