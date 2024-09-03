@@ -213,6 +213,10 @@ try (CSVParser csvParser = new CSVParser(reader,CSVFormat.Builder.create().setHe
 </div>
 </details>
 
+<div>
+<details>
+	<summary>LocalDateTime 직렬화 역직렬화 오류 해결 방법</summary>
+	<div markdown="1">
 ### TIL: LocalDateTime 직렬화 역직렬화 오류 해결 방법
 
 ### 1. 상황
