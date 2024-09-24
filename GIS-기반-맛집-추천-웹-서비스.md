@@ -280,6 +280,8 @@ public class ReviewResponseDto {
 
 AWS Free Tier를 사용하면서 t2.micro EC-2인스턴스의 RAM이 1GB로 제한되어 Spring Boot 애플리케이션, MySQL, Redis로 구성한 서버 운영시 메모리 부족 문제가 발생했습니다. 특히 Spring Boot 애플리케이션을 실행 시 CPU 사용량 증가하여 서버 응답 요청 time-out 발생
 
+<img width="1336" alt="AWS-ec2 cpu " src="https://github.com/user-attachments/assets/8987c9d1-7794-4515-84b8-9fcf2e9f937a">
+
 ## 2. 문제 원인
 
 - **메모리 한계**: t2.micro 인스턴스는 1GB의 RAM만 제공하므로 여러 애플리케이션을 동시에 실행하는 데 어려움이 있습니다.
@@ -336,4 +338,7 @@ AWS Free Tier에서 RAM을 보완하기 위해 스왑 메모리를 설정
 ## 4. 결과
 
 스왑 메모리를 설정함으로써 시스템의 안정성을 높일 수 있었고, RAM 부족으로 인한 서비스 중단을 예방할 수 있었습니다. 비록 HDD를 사용하는 스왑 메모리는 RAM보다 속도가 느리지만, 최소한의 서비스 가용성을 유지할 수 있었습니다. 이 방법을 통해 AWS Free Tier의 한계를 극복하고 서비스를 원활하게 운영할 수 있습니다.
+
+<img width="1331" alt="스크린샷 2024-09-24 오후 7 08 51" src="https://github.com/user-attachments/assets/df884add-168a-4839-981f-59530cd829a6">
+
 </details>
