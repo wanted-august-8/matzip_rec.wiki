@@ -270,3 +270,69 @@ public class ReviewResponseDto {
 
 </div>
 </details>
+
+---
+<details>
+<summary>## AWS Free Tier 메모리 부족 </summary>
+	<div markdown="1">
+	 1. 상황
+
+AWS Free Tier를 사용하면서 t2.micro EC-2인스턴스의 RAM이 1GB로 제한되어 Spring Boot 애플리케이션, MySQL, Redis로 구성한 서버 운영시 메모리 부족 문제가 발생했습니다. 특히 Spring Boot 애플리케이션을 실행 시 CPU 사용량 증가하여 서버 응답 요청 time-out 발생
+
+## 2. 문제 원인
+
+- **메모리 한계**: t2.micro 인스턴스는 1GB의 RAM만 제공하므로 여러 애플리케이션을 동시에 실행하는 데 어려움이 있습니다.
+- **CPU 사용량 증가**: RAM 부족으로 인해 시스템이 과부하 상태에 빠지면서 CPU 사용량이 급증하게 되었습니다.
+
+## 3. 해결 방법
+
+AWS Free Tier에서 RAM을 보완하기 위해 스왑 메모리를 설정 
+- **스왑 메모리**: RAM이 부족할 때 HDD의 일부를 RAM처럼 사용하는 기능입니다. 이를 통해 시스템의 안정성을 향상시킬 수 있습니다.
+
+### 스왑 메모리 설정 절차
+
+1. **스왑 파일 생성**:
+   ```bash 
+   sudo dd if=/dev/zero of=/swapfile bs=128M count=16 ```
+   
+여기서 `count=16`은 2GB의 스왑 공간을 생성합니다.
+
+2.  **권한 수정**:
+   ```bash 
+   sudo chmod 600 /swapfile
+   ```
+
+3.  **스왑 영역 설정**:
+
+  ```bash  
+  sudo mkswap /swapfile
+```
+
+4.  **스왑 파일 활성화**:
+  ```bash
+  sudo swapon /swapfile
+  ```
+  
+5.  **상태 확인**:
+   ```bash
+    sudo swapon -s
+```
+
+6.  **부팅 시 스왑 파일 자동 활성화 설정**:  
+    `/etc/fstab` 파일을 열어 아래 내용을 추가합니다.
+    
+   ```bash 
+   /swapfile swap swap defaults 0 0
+```
+
+7.  **적용 확인**:
+    
+   ```bash 
+   free -h 
+   ```
+        
+
+## 4. 결과
+
+스왑 메모리를 설정함으로써 시스템의 안정성을 높일 수 있었고, RAM 부족으로 인한 서비스 중단을 예방할 수 있었습니다. 비록 HDD를 사용하는 스왑 메모리는 RAM보다 속도가 느리지만, 최소한의 서비스 가용성을 유지할 수 있었습니다. 이 방법을 통해 AWS Free Tier의 한계를 극복하고 서비스를 원활하게 운영할 수 있습니다.
+</details>
