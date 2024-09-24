@@ -275,7 +275,7 @@ public class ReviewResponseDto {
 <details>
 <summary> AWS Free Tier 메모리 부족 </summary>
 	<div markdown="1">
-	 1. 상황
+## 1. 상황
 
 AWS Free Tier를 사용하면서 t2.micro EC-2인스턴스의 RAM이 1GB로 제한되어 Spring Boot 애플리케이션, MySQL, Redis로 구성한 서버 운영시 메모리 부족 문제가 발생했습니다. 특히 Spring Boot 애플리케이션을 실행 시 CPU 사용량 증가하여 서버 응답 요청 time-out 발생
 
