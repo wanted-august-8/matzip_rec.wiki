@@ -273,7 +273,7 @@ public class ReviewResponseDto {
 
 ---
 <details>
-<summary>## AWS Free Tier 메모리 부족 </summary>
+<summary> AWS Free Tier 메모리 부족 </summary>
 	<div markdown="1">
 	 1. 상황
 
